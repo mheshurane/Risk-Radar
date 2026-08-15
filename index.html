@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Radar — Prioritize before it's overdue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="none" stroke="#DADDF6" stroke-width="1.4"/>
+        <circle cx="18" cy="18" r="11" fill="none" stroke="#C3C8F2" stroke-width="1.4"/>
+        <circle cx="18" cy="18" r="6" fill="none" stroke="#A8AFEC" stroke-width="1.4"/>
+        <path d="M18 18 L18 3 A15 15 0 0 1 30.8 10.5 Z" fill="#4F46E5" opacity="0.9"/>
+        <circle cx="18" cy="18" r="2" fill="#3D33C9"/>
+        <circle cx="24" cy="12" r="1.6" fill="#E11D48"/>
+      </svg>
+      <span class="brand-name">Risk Radar</span>
+      <span class="brand-badge">Independent prototype · Demo data</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="btnDemoData" title="Reset to original demo data">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 1 3 6.7"/><path d="M3 4v6h6"/></svg>
+        <span>Demo Data</span>
+      </button>
+      <button class="btn btn-primary" id="btnRecalc" title="Recompute risk scores for all items">
+        <svg class="icon" id="recalcIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        <span>Recalculate Risk</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <svg class="hero-sweep" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="90" fill="none" stroke="#E3E5FD" stroke-width="1"/>
+    <circle cx="100" cy="100" r="62" fill="none" stroke="#E3E5FD" stroke-width="1"/>
+    <circle cx="100" cy="100" r="34" fill="none" stroke="#E3E5FD" stroke-width="1"/>
+  </svg>
+  <div class="wrap">
+    <h1>Know what's about to slip — before it does.</h1>
+    <p>Risk Radar scans invoices, leads, approvals, tasks and follow-ups sitting inside your workflow tools and scores each one for delay risk, so your team acts on the right item at the right time — not after it's already overdue.</p>
+    <div class="hero-tags">
+      <span class="tag">Complementary risk layer</span>
+      <span class="tag">Works alongside your automation platform</span>
+      <span class="tag">Built for Indian MSME workflows</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="kpi-grid" id="kpiGrid" aria-label="Risk summary"></section>
+
+  <section class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Search by ID, customer or owner…">
+    </div>
+    <div class="chip-row" id="typeChips" aria-label="Filter by type"></div>
+    <div class="chip-row" id="levelChips" aria-label="Filter by risk level"></div>
+    <div class="toolbar-spacer"></div>
+    <div class="view-toggle" role="group" aria-label="Change view">
+      <button id="viewTableBtn" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+        Table
+      </button>
+      <button id="viewCardBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+        Cards
+      </button>
+    </div>
+  </section>
+
+  <section id="tableView" class="table-shell">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Customer / Company</th>
+            <th>Owner</th>
+            <th>Amount</th>
+            <th>Due date</th>
+            <th>Days remaining</th>
+            <th>Last activity</th>
+            <th>Risk</th>
+            <th>Top reasons</th>
+            <th>Recommended action</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="cardView" class="card-grid" style="display:none;"></section>
+
+  <section class="how-section" id="how">
+    <div class="how-head">
+      <h2>How Risk Radar works</h2>
+      <p>A lightweight scoring layer that sits on top of the work you already track — it doesn't replace your CRM or automation tool, it tells you which item in it deserves attention right now.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16"/></svg></div>
+        <h4>Business data</h4>
+        <p>Invoices, leads, approvals, tasks and follow-ups already living in your workflow tools.</p>
+      </div>
+      <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="flow-step">
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+        <h4>Risk signals</h4>
+        <p>Inactivity, silence from the other side, tight deadlines, past delays and missing owners.</p>
+      </div>
+      <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="flow-step">
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <h4>Risk score</h4>
+        <p>Signals are weighted and combined into a single 0–100 score, from Low to Critical.</p>
+      </div>
+      <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="flow-step">
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h4>Recommended action</h4>
+        <p>Each item gets one clear next step — escalate, remind, assign, or simply monitor.</p>
+      </div>
+      <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="flow-step">
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg></div>
+        <h4>Follow-up</h4>
+        <p>Log the touchpoint, and the score recalculates — so risk always reflects the latest activity.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Risk Radar</strong> — Independent product concept · Demo data only. Not affiliated with or integrated into any real company or automation platform.
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-head">
+    <div>
+      <div class="panel-head-id" id="panelId"></div>
+      <div class="panel-head-cust" id="panelCust"></div>
+    </div>
+    <button class="panel-close" id="panelClose" aria-label="Close">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-score-row">
+      <div class="panel-ring" id="panelRing"></div>
+      <div class="panel-score-meta">
+        <div id="panelLevel"></div>
+        <p id="panelScoreDesc"></p>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h4>Details</h4>
+      <div class="meta-grid" id="panelMeta"></div>
+    </div>
+
+    <div class="panel-section">
+      <h4>Why it's risky</h4>
+      <ul class="reason-list" id="panelReasons"></ul>
+    </div>
+
+    <div class="panel-section">
+      <h4>Recommended action</h4>
+      <div class="reco-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h8l-1 8 10-12h-8z"/></svg>
+        <span id="panelReco"></span>
+      </div>
+    </div>
+
+    <div class="panel-section" style="margin-bottom:0;">
+      <h4>Activity timeline</h4>
+      <ul class="timeline" id="panelTimeline"></ul>
+    </div>
+  </div>
+  <div class="panel-foot">
+    <button class="btn" id="panelCloseBtn">Close</button>
+    <button class="btn btn-primary" id="panelFollowUp">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg>
+      Mark as Followed Up
+    </button>
+  </div>
+</aside>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
